@@ -350,10 +350,10 @@ camera.updateProjectionMatrix();
 /* ------------------------------------------------------------------ *
  *  Reveal: on a visitor's first load the house appears as a sparse skeleton of dots that washes outward from where
  *  the tour starts, then a second wave fills it in. Plays once, then the effect is removed so the scene runs at full speed.
- *  Settings are the ones chosen in reveal.html (reveal mode, "Dots, then fill in"). Skipped in author mode or with ?noreveal.
+ *  Settings are the ones chosen in reveal.html (reveal mode, "Dots, then fill in"). Off by default: add ?reveal to the address to see it (or ?author&tune to tune it).
  * ------------------------------------------------------------------ */
 const REVEAL = {
-  on: (!AUTHOR || params.has("tune")) && !params.has("noreveal"),
+  on: (params.has("reveal") || (AUTHOR && params.has("tune"))) && !params.has("noreveal"), // off unless ?reveal (or ?author&tune)
   seconds: 10, skipStart: 0.15, radiusPct: 10, softness: 1.5, noise: 0.6,
   dotSpacing: 3.5, dotSize: 0.45, fillDelay: 0.1, glow: 2.5, glowColor: "#f5af00",
   tourAt: 0.2,    // the tour starts when the reveal is this far through (0-1)
