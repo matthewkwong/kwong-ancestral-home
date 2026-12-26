@@ -1149,6 +1149,9 @@ function renderChapters() {
     row.innerHTML = "<b>" + (k + 1) + "</b><span class=\"nm\"></span><em>" + fmtT(u * dur) + "</em>";
     row.querySelector(".nm").textContent = w.name;
     row.addEventListener("click", go);
+    row.tabIndex = 0;
+    row.setAttribute("role", "button");
+    row.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); go(); } });
     list.appendChild(row);
     chapterEls.push({ u, row, mk, p: w.p, go, name: w.name });
   });
@@ -1421,6 +1424,8 @@ function renderTimeline() {
       startRename();
     });
     row._rename = startRename;
+    if (!AUTHOR || preview) { row.tabIndex = 0; row.setAttribute("role", "button"); }
+    row.addEventListener("keydown", (e) => { if (e.target === row && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); e.stopPropagation(); row.click(); } });
     // Double-click anywhere on a chapter row to rename it. Counted by hand because the first click jumps and redraws the list, which would swallow a normal dblclick.
     row.addEventListener("mousedown", (e) => { if (e.shiftKey) e.preventDefault(); }); // Shift + click would mark the text blue
     row.addEventListener("click", (e) => {

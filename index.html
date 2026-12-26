@@ -51,6 +51,7 @@
   body.author #resetBtn { align-self:flex-end; margin-bottom:calc((44px - var(--rh, 38px)) / 2); }
   #ptsRow { position:fixed; right:20px; top:18px; display:flex; gap:8px; }
   #ptsRow button { background:rgb(20 20 22 / var(--ui-a,.75)); backdrop-filter:blur(var(--ui-blur,4px)) saturate(var(--ui-sat,50%)); height:36px; box-sizing:border-box; padding-top:0; padding-bottom:0; border-color:#ffffff1f; }
+  #ptsRow button:not(.on):hover { background:rgb(38 38 42 / max(var(--ui-a,.75), .85)); } /* Figma "Menu Button" hover */
   body:not(.has-path) #modeBtn { display:none; }
   body.author:not(.previewing) #modeBtn { display:none; } /* author view: the T key still switches tour / free roam */
   #ui { transition:opacity .45s ease, transform .3s ease, visibility .45s; }
@@ -72,7 +73,12 @@
   /* visitor chapters: grey dots, lit only for the chapter you are in */
   /* chapters list (visitors and Preview): solid dark panel; numbers sit in the panel colour, the current one filled */
   body:not(.author) #pts, body.previewing #pts { background:#111111; }
-  body:not(.author) #pts .pt b, body.previewing #pts .pt b { background:transparent; color:var(--ch-now); }
+  body:not(.author) #pts .pt b, body.previewing #pts .pt b { background:transparent; color:var(--ch-now); font-weight:400; }
+  /* chapter rows, from the Figma "Chapter Row" component: 30px rows (4px 8px padding, 4px gap), hover #ffffff14, pressed #ffffff24, a 2px ring for keyboard focus */
+  body:not(.author) #pts .pt, body.previewing #pts .pt { gap:4px; padding:4px 8px; outline:none; }
+  body:not(.author) #pts .pt:active:not(.now), body.previewing #pts .pt:active:not(.now) { background:#ffffff24; }
+  body:not(.author) #pts .pt:focus-visible, body.previewing #pts .pt:focus-visible { box-shadow:inset 0 0 0 2px var(--ch-now); }
+  body:not(.author) #pts .pt.now:focus-visible, body.previewing #pts .pt.now:focus-visible { box-shadow:inset 0 0 0 2px var(--ch-now), inset 0 0 0 4px #111111; }
   body:not(.author) #pts .pt.now b, body.previewing #pts .pt.now b { background:var(--ch-now); box-shadow:0 0 0 3px color-mix(in srgb, var(--ch-now) 40%, transparent); }
   /* the chapter you are in: the whole row is filled in gold, with dark text */
   body:not(.author) #pts .pt.now, body.previewing #pts .pt.now { background:var(--ch-now); }
