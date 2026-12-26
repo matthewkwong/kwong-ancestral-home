@@ -72,6 +72,10 @@
   /* visitor chapters: grey dots, lit only for the chapter you are in */
   body:not(.author) #pts .pt b, body.previewing #pts .pt b { background:var(--ch); }
   body:not(.author) #pts .pt.now b, body.previewing #pts .pt.now b { background:var(--ch-now); box-shadow:0 0 0 3px color-mix(in srgb, var(--ch-now) 40%, transparent); }
+  /* the chapter you are in: the whole row is filled in gold, with dark text */
+  body:not(.author) #pts .pt.now, body.previewing #pts .pt.now { background:var(--ch-now); }
+  body:not(.author) #pts .pt.now .nm, body.previewing #pts .pt.now .nm, body:not(.author) #pts .pt.now span, body.previewing #pts .pt.now span, body:not(.author) #pts .pt.now em, body.previewing #pts .pt.now em { color:var(--on-accent); }
+  body:not(.author) #pts .pt.now b, body.previewing #pts .pt.now b { background:var(--ch-now); color:var(--on-accent); box-shadow:none; }
   body:not(.author) .ch i, body.previewing .ch i { background:var(--ch); }
   body:not(.author) .ch.now i, body.previewing .ch.now i { background:var(--ch-now); box-shadow:0 0 0 3px color-mix(in srgb, var(--ch-now) 40%, transparent); transform:scale(1.2); }
   #pts .pt .nm { white-space:normal; overflow-wrap:anywhere; min-width:0; color:var(--fg); } /* full chapter names, wrapping if a name is very long */
