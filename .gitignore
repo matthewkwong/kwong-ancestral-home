@@ -17,3 +17,5 @@ erase-backups/
 *.bak
 path.backup.json
 public-link*.bat
+.DS_Store
+upload/
