@@ -9,6 +9,45 @@ const AUTHOR = params.has("author");
 let preview = false; // author page: showing the visitor view
 const $ = (id) => document.getElementById(id);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+/* Touch layout. Phones and most tablets say their pointer is a finger, and the CSS switches to the touch controls with
+   @media (pointer:coarse). iPads with a trackpad or keyboard case say it's a mouse instead, so the same rules also apply while
+   <html> has the "touch" class: on iPads from the start, and on any device as soon as the screen is touched. Moving a real
+   mouse or trackpad a good way switches back to the desktop layout. */
+const isIPad = navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform || navigator.userAgent); // iPadOS calls itself a Mac
+const touchUI = () => matchMedia("(max-width:640px), (pointer:coarse)").matches || document.documentElement.classList.contains("touch");
+{
+  // copy the rules inside each "(pointer:coarse)" query to just after it, scoped to html.touch (:where adds no weight, so nothing else changes)
+  const scope = (sel) => {
+    const out = [];
+    for (let i = 0, from = 0, depth = 0; i <= sel.length; i++) {
+      const c = sel[i];
+      if (c === "(") depth++;
+      else if (c === ")") depth--;
+      else if (i === sel.length || (c === "," && !depth)) { out.push(":where(html.touch) " + sel.slice(from, i).trim()); from = i + 1; }
+    }
+    return out.join(", ");
+  };
+  for (const sheet of document.styleSheets) {
+    let rules;
+    try { rules = sheet.cssRules; } catch { continue; } // stylesheets from other sites can't be read
+    for (let i = rules.length - 1; i >= 0; i--) {
+      const r = rules[i];
+      if (!(r instanceof CSSMediaRule) || !/pointer\s*:\s*coarse/.test(r.media.mediaText)) continue;
+      const copy = [...r.cssRules].filter((s) => s instanceof CSSStyleRule).map((s) => scope(s.selectorText) + " " + s.cssText.slice(s.cssText.indexOf("{")));
+      try { sheet.insertRule("@media all {\n" + copy.join("\n") + "\n}", i + 1); } catch (e) { console.warn("touch layout:", e); }
+    }
+  }
+  const root = document.documentElement;
+  if (isIPad) root.classList.add("touch");
+  let mouseFrom = null;
+  window.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") { root.classList.add("touch"); mouseFrom = null; } }, true);
+  window.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse" || !root.classList.contains("touch")) return;
+    if (!mouseFrom) mouseFrom = [e.clientX, e.clientY];
+    else if (Math.hypot(e.clientX - mouseFrom[0], e.clientY - mouseFrom[1]) > 40) { root.classList.remove("touch"); mouseFrom = null; }
+  }, true);
+}
 const STORE_KEY = "kwong-home-path-v2";
 
 async function fetchJSON(url, fallback) {
@@ -2734,7 +2773,7 @@ $("vtl").querySelector(".vin").addEventListener("pointerleave", () => (overBar =
   const q = $("hintQ"), body = document.body;
   let pinned = false;
   const open = (on) => { body.classList.toggle("hint-open", on); q.setAttribute("aria-expanded", on ? "true" : "false"); };
-  const phone = matchMedia("(max-width:640px), (pointer:coarse)"); // phones have no hover: the "?" is a plain toggle there
+  const phone = { get matches() { return touchUI(); } }; // phones and tablets have no hover: the "?" is a plain toggle there
   // on phones, moving (left stick, Up / Down, or a drag to look) sends an open hint back to the plain "?"
   const tuck = () => { if (phone.matches && hintOn() && pinned) { pinned = false; body.classList.remove("hint-pinned"); q.setAttribute("aria-label", "Show controls"); open(false); } };
   window.addEventListener("pointerdown", (e) => { dragFrom = inUi(e.target) && !e.target.closest("#pad, #vert") ? null : { x: e.clientX, y: e.clientY }; if (e.target.closest && e.target.closest("#pad, #vert")) tuck(); });
@@ -4237,7 +4276,7 @@ if (!AUTHOR) {
   });
   renderChapters();
   // Desktop: start with the Chapters list open (phones keep it closed to save room).
-  if (!matchMedia("(max-width:640px), (pointer:coarse)").matches && !pb.hidden) {
+  if (!touchUI() && !pb.hidden) {
     $("pts").hidden = false;
     pb.classList.add("on");
   }
