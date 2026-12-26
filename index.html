@@ -41,7 +41,7 @@
     font-variant-numeric:tabular-nums; line-height:1; user-select:none; }
   .mk i { display:block; font-style:normal; width:20px; height:20px; line-height:20px; margin:0 auto 3px; border-radius:50%;
     background:var(--ch); color:var(--on-accent); font-weight:700; font-size:11px; }
-  .mk.sel i { background:var(--ch-now); box-shadow:0 0 0 3px color-mix(in srgb, var(--ch-now) 40%, transparent); }
+  .mk.sel i { background:var(--ch-now); box-shadow:0 0 0 3px color-mix(in srgb, var(--ch-now) 40%, transparent); transform:scale(1.15); } /* selected: the same size as a hovered dot */
   .mk:hover i { transform:scale(1.15); }
   #clock { color:var(--dim); font-variant-numeric:tabular-nums; font-size:12px; letter-spacing:.04em; padding-bottom:7px; white-space:nowrap; display:none; }
   body.author #clock { display:block; }
