@@ -70,7 +70,9 @@
   #pts .pt b { width:22px; height:22px; line-height:22px; text-align:center; border-radius:50%; background:var(--ch); color:var(--on-accent); font-size:12px; flex:none; }
   #pts .pt.sel b { background:var(--ch-now); box-shadow:0 0 0 3px color-mix(in srgb, var(--ch-now) 40%, transparent); } /* the selected point in the editor list is gold, like the active chapter in preview */
   /* visitor chapters: grey dots, lit only for the chapter you are in */
-  body:not(.author) #pts .pt b, body.previewing #pts .pt b { background:var(--ch); }
+  /* chapters list (visitors and Preview): solid dark panel; numbers sit in the panel colour, the current one filled */
+  body:not(.author) #pts, body.previewing #pts { background:#111111; }
+  body:not(.author) #pts .pt b, body.previewing #pts .pt b { background:transparent; color:var(--ch-now); }
   body:not(.author) #pts .pt.now b, body.previewing #pts .pt.now b { background:var(--ch-now); box-shadow:0 0 0 3px color-mix(in srgb, var(--ch-now) 40%, transparent); }
   /* the chapter you are in: the whole row is filled in gold, with dark text */
   body:not(.author) #pts .pt.now, body.previewing #pts .pt.now { background:var(--ch-now); }
