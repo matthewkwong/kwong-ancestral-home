@@ -1256,7 +1256,7 @@ function renderTimeline() {
         mk.style.cursor = "ew-resize";
         mk.title += " · drag to retime (past the end = longer video) · double-click to reset";
       }
-      let dragging = false, moved = false, S0 = [], S = [], newDur = dur;
+      let dragging = false, moved = false, S0 = [], S = [], newDur = dur, grp = null, x0 = 0;
       const GAP = 0.5; // minimum seconds between points
       mk.addEventListener("pointerdown", (e) => {
         if (e.button !== 0) return;
@@ -1266,11 +1266,39 @@ function renderTimeline() {
         S0 = wpT.map((x) => x * dur);
         S = S0.slice();
         newDur = dur;
+        x0 = e.clientX;
+        // dragging one of several selected chapters (or Shift + drag) moves them all by the same amount; chapter 1 stays at 0:00
+        const sel = picked();
+        const many = e.shiftKey ? [...new Set([...sel, i])] : sel.length > 1 && sel.includes(i) ? sel : null;
+        grp = many && many.length > 1 ? many.filter((j) => j > 0).sort((a, b) => a - b) : null;
         try { mk.setPointerCapture(e.pointerId); } catch {}
       });
       mk.addEventListener("pointermove", (e) => {
-        if (!dragging || !movable) return;
+        if (!dragging) return;
         const r = $("track").getBoundingClientRect();
+        if (grp && grp.length) {
+          let d = ((e.clientX - x0) / Math.max(r.width - 16, 1)) * dur;
+          if (Math.abs(d) > 0.05) moved = true;
+          // keep every moved chapter between the chapters that stay put, half a second clear of them
+          let lo = -Infinity, hi = Infinity;
+          for (const j of grp) {
+            let p = j - 1; while (p >= 0 && grp.includes(p)) p--;
+            lo = Math.max(lo, S0[p] + GAP * (j - p) - S0[j]);
+            let q = j + 1; while (q < n && grp.includes(q)) q++;
+            if (q < n) hi = Math.min(hi, S0[q] - GAP * (q - j) - S0[j]);
+            else hi = Math.min(hi, Math.max(dur * 3, 30) - S0[j]);
+          }
+          d = clamp(d, lo, Math.max(lo, hi));
+          S = S0.map((v, j) => (grp.includes(j) ? v + d : v));
+          newDur = grp.includes(n - 1) ? S[n - 1] : dur;
+          [...marks.children].forEach((el, j) => {
+            el.style.left = "calc(8px + (100% - 16px) * " + S[j] / newDur + ")";
+            el.lastChild.textContent = fmtT(S[j]);
+          });
+          setClock(fmtT(S[i]), newDur); setPlayhead(S[i] / newDur);
+          return;
+        }
+        if (!movable) return;
         const frac = (e.clientX - r.left - 8) / Math.max(r.width - 16, 1);
         const s = clamp(frac * dur, GAP * i, Math.max(dur * 3, 30));
         if (Math.abs(s - S0[i]) > 0.05) moved = true;
@@ -1292,9 +1320,13 @@ function renderTimeline() {
           const d = Math.max(+newDur.toFixed(1), 2);
           pathData.duration = d;
           for (let j = 1; j < n - 1; j++) wps[j].t = +(S[j] / d).toFixed(4);
+          if (grp && grp.length) { gSel = new Set(grp); if (!grp.includes(selected)) selected = grp.includes(i) ? i : grp[0]; }
           save();
           rebuildPath();
-          hudFlash("Chapter " + (i + 1) + " at " + fmtT(S[i]) + " · video length " + fmtT(d));
+          if (grp && grp.length) {
+            const by = S[grp[0]] - S0[grp[0]];
+            hudFlash("Moved " + grp.length + " chapters " + (by < 0 ? "−" : "+") + Math.abs(by).toFixed(1) + "s · video length " + fmtT(d));
+          } else hudFlash("Chapter " + (i + 1) + " at " + fmtT(S[i]) + " · video length " + fmtT(d));
         } else if (e.shiftKey) toggleSel([i]);
         else { gSel.clear(); jumpTo(i); }
       });
